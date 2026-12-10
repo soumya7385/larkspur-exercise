@@ -133,50 +133,8 @@ EXTRA_TOOLS: List[Dict[str, Any]] = [    # ✏️ Build 2, step 2.1: schemas for
             "required": ["disruption_status"],
         },
     },
-    {
-        "name": "next_available_day",
-        "description": (
-            "Find the earliest date on which a seat is open on a route, for a customer "
-            "whose flight is cancelled, diverted or badly delayed and who asks when they "
-            "can fly next or whether there are other days. Call it after lookup_booking "
-            "and get_flight_status have confirmed the disruption, not for a flight that "
-            "is running normally. Returns a single date (YYYY-MM-DD), or nothing if no "
-            "seat is open. It answers for one passenger only and does not hold or book "
-            "anything; use search_alternatives for flight times and hold_seat to hold."
-        ),
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "origin": {"type": "string", "description": "Departure airport code of the disrupted segment, e.g. DEN. Taken from lookup_booking, not asked of the customer."},
-                "dest": {"type": "string", "description": "Arrival airport code of the disrupted segment, e.g. BOI. Taken from lookup_booking."},
-                "date": {"type": "string", "description": "Date of the disrupted segment, from the booking, in YYYY-MM-DD format, e.g. 2025-05-06. The search looks for the earliest open seat from this date onward. Not MM/DD/YYYY."},
-                "cabin": {"type": "string", "enum": ["Y", "J"], "description": "Cabin of the disrupted segment, from the booking: Y for economy, J for business. Do not guess it."},
-            },
-            "required": ["origin", "dest", "date", "cabin"],
-        },
-    },
-    {
-        "name": "fare_rules",
-        "description": (
-            "Read one section of the Larkspur Handbook excerpt (fare rules and Customer "
-            "Commitment), so a reply can quote the rule in the Handbook's own words. "
-            "Call it when a customer asks why something is or is not covered, or "
-            "challenges an answer and wants the rule behind it: fare family changes and "
-            "refunds, what happens when a flight is delayed, cancelled or diverted, meal "
-            "and hotel amounts, and what chat cannot do. Returns the full text of that "
-            "section, or says plainly that no section matches and lists the ones that "
-            "exist. It is reference text, not a decision: check_policy decides what is "
-            "owed, and the Handbook does not hold a fee schedule, so do not use it to "
-            "quote a price it does not contain."
-        ),
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "section": {"type": "string", "description": "Which section to read: a number from 4 to 7, e.g. '6', or words from its title, e.g. 'fare families', 'when we delay', 'care while you wait', 'chat automation'."},
-            },
-            "required": ["section"],
-        },
-    },
+   
+   
     {
         "name": "ground_stop_status",
         "description": (
@@ -391,8 +349,7 @@ def run_agent(pnr: str, last_name: str, message: str) -> str:            # ✏�
 def tool_list() -> List[Dict[str, Any]]:                   # ✏️ Build 2, step 2.2
     """Given. Exactly what Claude is offered on every turn; run.py --show-tools
     prints this list."""
-    return build_tools() + EXTRA_TOOLS
-
+    return build_tools() + EXTRA_TOOLS + mcp_client.tools()
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Below this line: what Claude is told about each tool. Step 1.3.
